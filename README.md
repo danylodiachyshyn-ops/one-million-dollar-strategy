@@ -50,4 +50,4 @@ Friday option chain, straddle and iron condor legs, and expiry payoff from Derib
 ```
 python test_stage_b.py [friday_entry_trades.parquet] [btc_delivery_prices.csv]
 ```
-Runs the checks (394,138 rows, 109 Fridays, hand-worked payoffs), then prints the legs for three Fridays to inspect by hand. Data stays outside the repo; the default paths point to the author's `VIX/data/processed`. Prices are USD per option, converted from Bitcoin with the median index price in the window; payoff is at the delivery price, ignoring that Deribit pays in Bitcoin.
+Runs the checks (394,138 rows, 109 Fridays, hand-worked payoffs), then prints the legs for three Fridays to inspect by hand. Data stays outside the repo; set `STAGE_B_DATA` to the folder holding them (default `./data`), or pass the two paths. The real-data check is skipped, with a message, if the parquet is missing. Prices are USD per option, converted from Bitcoin with the median index price in the window; payoff is at the delivery price, ignoring that Deribit pays in Bitcoin.

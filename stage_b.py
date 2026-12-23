@@ -1,12 +1,9 @@
 """Stage B of the short-volatility test plan: Friday option chain, straddle and iron condor legs, expiry payoff.
-Python 3.9+, numpy, pandas.
+Python 3.9+, pandas.
 
     python test_stage_b.py [friday_entry_trades.parquet] [btc_delivery_prices.csv]   checks, then legs for 3 Fridays
 """
-import sys
-from datetime import date, timedelta
 from math import erf, log, sqrt
-import numpy as np
 import pandas as pd
 
 SLIP = 7.0                      # USD per option: sold at mark - SLIP, bought at mark + SLIP (stress test: 14)
@@ -48,7 +45,6 @@ def chain_at(trades, friday):
     t = trades[(trades["time"] >= start) & (trades["time"] < start + pd.Timedelta(hours=4))]
     t = t[(t["iv"] > 0) & ~t["is_block"] & ~t["is_combo"]]
     t = t[t["instrument_name"].str.startswith(f"BTC-{_tag(expiry)}-")]
-    assert t["time"].between(start, start + pd.Timedelta(hours=4), inclusive="left").all()
     if t.empty:
         return t.iloc[0:0]
     t = t.assign(usd=t["mark_price"] * t["index_price"])

@@ -1,12 +1,14 @@
 """Plain-assert checks for stage_b.py. `python test_stage_b.py [trades.parquet] [prices.csv]` (pytest also works).
-The real-data check runs only when the parquet exists."""
+Data folder: env STAGE_B_DATA (default ./data). The real-data check is skipped, and says so, when the parquet is missing."""
+import os
 import sys
 from datetime import date
 from pathlib import Path
+from unittest import SkipTest
 import pandas as pd
 from stage_b import chain_at, delta, load_prices, load_trades, payoff, pick_condor, pick_straddle
 
-BASE = Path("/Users/diachykdiachyshyn/Desktop/VIX/data/processed")
+BASE = Path(os.environ.get("STAGE_B_DATA", "data"))   # folder holding the two data files
 TRADES = Path(sys.argv[1]) if len(sys.argv) > 1 else BASE / "friday_entry_trades.parquet"
 PRICES = Path(sys.argv[2]) if len(sys.argv) > 2 else BASE / "deribit/history/btc_delivery_prices.csv"
 
@@ -44,12 +46,27 @@ def test_skip_when_missing():
     assert pick_straddle(c.iloc[0:0]) is None
 
 
-def test_real_data():
+def test_chain_at():
+    def row(name, ts, mark, iv=60.0, block=False, combo=False):
+        return dict(instrument_name=name, timestamp=pd.Timestamp(ts, tz="UTC").value // 10**6, mark_price=mark, iv=iv,
+                    index_price=100000.0, is_block=block, is_combo=combo)
+    good = "BTC-29NOV24-99000-C"
+    t = pd.DataFrame([
+        row(good, "2024-11-22 08:30", .02), row(good, "2024-11-22 11:59", .04),            # kept, median .03
+        row(good, "2024-11-22 07:59", .50), row(good, "2024-11-22 12:00", .50),            # outside the window
+        row(good, "2024-11-22 09:00", .50, block=True), row(good, "2024-11-22 09:00", .50, combo=True),
+        row(good, "2024-11-22 09:00", .50, iv=0.0), row("BTC-6DEC24-99000-C", "2024-11-22 09:00", .50)])   # bad iv, wrong expiry
+    t["time"] = pd.to_datetime(t["timestamp"], unit="ms", utc=True)
+    c = chain_at(t, date(2024, 11, 22))
+    assert len(c) == 1 and c.loc[0, "n"] == 2 and abs(c.loc[0, "mark_usd"] - 3000) < 1e-6 and c.loc[0, "strike"] == 99000
+
+
+def real_data():
     if not TRADES.exists():
-        return
+        raise SkipTest(f"{TRADES} not found")
     t = load_trades(TRADES)
     fridays = sorted(t["time"].dt.date.unique())
-    assert (len(t), len(fridays)) == (394138, 109)
+    assert (len(t), len(fridays)) == (394138, 109)   # the data version the plan was written for
     assert all(d.weekday() == 4 for d in fridays)
     for d in fridays:
         c = chain_at(t, d)
@@ -57,19 +74,24 @@ def test_real_data():
     return t, fridays
 
 
+def test_real_data():
+    real_data()
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_") and name != "test_real_data":
             f()
-    out = test_real_data()
     print("OK")
-    if out:
-        t, fridays = out
-        px = load_prices(PRICES) if PRICES.exists() else {}
-        for d in (fridays[0], fridays[54], fridays[-2]):
-            c, exp = chain_at(t, d), pd.Timestamp(d) + pd.Timedelta(days=7)
-            print(d, "spot", round(c["spot"].median()), "expiry", exp.date(), "options", len(c))
-            for name, legs in (("straddle", pick_straddle(c)), ("condor", pick_condor(c))):
-                s = px.get(exp) if len(px) else None
-                print("  ", name, legs and [(l["kind"], l["strike"], l["qty"], round(l["price"])) for l in legs],
-                      "" if legs is None or s is None else f"pnl@{s:.0f}: {payoff(legs, s):.0f}")
+    try:
+        t, fridays = real_data()
+    except SkipTest as e:
+        sys.exit(f"SKIPPED real-data check: {e}")
+    px = load_prices(PRICES) if PRICES.exists() else {}
+    for d in (fridays[0], fridays[54], fridays[-2]):
+        c, exp = chain_at(t, d), pd.Timestamp(d) + pd.Timedelta(days=7)
+        print(d, "spot", round(c["spot"].median()), "expiry", exp.date(), "options", len(c))
+        for name, legs in (("straddle", pick_straddle(c)), ("condor", pick_condor(c))):
+            s = px.get(exp) if len(px) else None
+            print("  ", name, legs and [(l["kind"], l["strike"], l["qty"], round(l["price"])) for l in legs],
+                  "" if legs is None or s is None else f"pnl@{s:.0f}: {payoff(legs, s):.0f}")
