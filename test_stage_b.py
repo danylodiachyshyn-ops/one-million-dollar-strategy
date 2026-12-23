@@ -87,6 +87,8 @@ if __name__ == "__main__":
         t, fridays = real_data()
     except SkipTest as e:
         sys.exit(f"SKIPPED real-data check: {e}")
+    if not PRICES.exists():
+        print(f"no delivery prices at {PRICES}: payoffs not shown")
     px = load_prices(PRICES) if PRICES.exists() else {}
     for d in (fridays[0], fridays[54], fridays[-2]):
         c, exp = chain_at(t, d), pd.Timestamp(d) + pd.Timedelta(days=7)
