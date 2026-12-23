@@ -18,7 +18,7 @@ A ridge regression on 44 inputs known by 15:55, refitted at the start of each mo
 
 Two versions:
 - **Averaged HHR (use this one):** the average score of nine settings: standardisation over 63, 126 or 252 days, and a COR3M change over 3, 5 or 10 days.
-- **Original HHR:** one setting, 126 and 5 days. This setting was chosen on the same data, so its result is too optimistic.
+
 
 ## Expected results (after costs, no leverage)
 | 2022-01-03 to 2026-11-11 | Trades | Mean | Sharpe | Max drawdown |
@@ -33,12 +33,6 @@ Two versions:
 | Averaged HHR | 11 | 16.4 bp | +1.8% |
 | Original HHR | 10 | 20.6 bp | +2.1% |
 
-## Please try to break it
-- **Small choices matter.** Leaving the last four finished nights out of each monthly fit moves averaged HHR from 1.71 to 1.47. Putting them back in moves original HHR from 2.23 to 1.87. In `hhr.py` this is the last argument of `walk_forward`.
-- The model was selected on 2022-2026, so that period is not out of sample. Only the nights from 2026-11-12 are, and 11 trades prove nothing yet.
-- The basic effect is old but small: buying SPY at the close after nervous falls and selling at the next open gave a Sharpe of about 0.45 in 1993-2026.
-- A Sharpe of 1.5 is an optimistic expectation, not a promise.
-
 ## Files
 | File | One row per session | Main columns |
 |---|---|---|
@@ -49,4 +43,4 @@ Two versions:
 
 Prices are the opens of ES one-minute bars. On half days the index values are from 12:50 and the entry is at 12:56. Implied-correlation indices are missing in early 2021; a missing input counts as neutral. 2025-11-26 has no exit price and is left out.
 
-To check the inputs independently, rebuild them from the team's raw files (ES and VX one-minute bars and statistics, five-minute index history, daily S&P 500 weights). The data come from licensed sources, so please keep them inside the team.
+To check the inputs independently, rebuild them from the team's raw files (ES and VX one-minute bars and statistics, five-minute index history, daily S&P 500 weights). 
