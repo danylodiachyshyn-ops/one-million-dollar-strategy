@@ -44,3 +44,10 @@ Two versions:
 Prices are the opens of ES one-minute bars. On half days the index values are from 12:50 and the entry is at 12:56. Implied-correlation indices are missing in early 2021; a missing input counts as neutral. 2025-11-26 has no exit price and is left out.
 
 To check the inputs independently, rebuild them from the team's raw files (ES and VX one-minute bars and statistics, five-minute index history, daily S&P 500 weights). 
+
+## Short-volatility test plan, Stage B (`stage_b.py`)
+Friday option chain, straddle and iron condor legs, and expiry payoff from Deribit trades. No fees, hedging or ladder steps yet.
+```
+python test_stage_b.py [friday_entry_trades.parquet] [btc_delivery_prices.csv]
+```
+Runs the checks (394,138 rows, 109 Fridays, hand-worked payoffs), then prints the legs for three Fridays to inspect by hand. Data stays outside the repo; the default paths point to the author's `VIX/data/processed`. Prices are USD per option, converted from Bitcoin with the median index price in the window; payoff is at the delivery price, ignoring that Deribit pays in Bitcoin.
