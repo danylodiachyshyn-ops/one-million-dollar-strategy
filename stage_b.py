@@ -7,6 +7,7 @@ from math import erf, log, sqrt
 import pandas as pd
 
 SLIP = 7.0                      # USD per option: sold at mark - SLIP, bought at mark + SLIP (stress test: 14)
+DELTA_TOL = 0.03                # a condor leg further than this from its target delta skips the week
 YEAR_MS = 365 * 86_400_000      # Bitcoin trades every day, so 365
 
 
@@ -64,9 +65,10 @@ def _leg(row, qty, slip):
 
 
 def _near(c, kind, target):
-    """Row of `kind` whose |delta| is closest to `target`, or None."""
+    """Row of `kind` whose |delta| is closest to `target`, or None if none is within DELTA_TOL."""
     c = c[c["kind"] == kind]
-    return None if c.empty else c.loc[(c["delta"].abs() - target).abs().idxmin()]
+    gap = (c["delta"].abs() - target).abs()
+    return None if c.empty or gap.min() > DELTA_TOL else c.loc[gap.idxmin()]
 
 
 def pick_straddle(chain, slip=SLIP):
@@ -81,7 +83,7 @@ def pick_straddle(chain, slip=SLIP):
 
 
 def pick_condor(chain, slip=SLIP):
-    """Sell call and put near 0.25 delta, buy call and put near 0.10. None if a leg is missing or strikes do not nest."""
+    """Sell call and put near 0.25 delta, buy call and put near 0.10. None if a leg is missing, off target by more than DELTA_TOL, or the strikes do not nest."""
     sc, lc, sp, lp = _near(chain, "C", .25), _near(chain, "C", .10), _near(chain, "P", .25), _near(chain, "P", .10)
     if any(r is None for r in (sc, lc, sp, lp)) or not (lp["strike"] < sp["strike"] < sc["strike"] < lc["strike"]):
         return None

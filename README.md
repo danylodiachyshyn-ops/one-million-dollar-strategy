@@ -51,3 +51,5 @@ Friday option chain, straddle and iron condor legs, and expiry payoff from Derib
 python test_stage_b.py [friday_entry_trades.parquet] [btc_delivery_prices.csv]
 ```
 Runs the checks (394,138 rows, 109 Fridays, hand-worked payoffs), then prints the legs for three Fridays to inspect by hand. Data stays outside the repo; set `STAGE_B_DATA` to a folder holding `friday_entry_trades.parquet` and `deribit/history/btc_delivery_prices.csv` (default `./data`), or pass the two paths. The real-data check is skipped, with a message, if the parquet is missing. Prices are USD per option, converted from Bitcoin with the median index price in the window; payoff is at the delivery price, ignoring that Deribit pays in Bitcoin.
+
+The condor skips a week when a leg's delta misses its target (0.25 / 0.10) by more than 0.03 (`DELTA_TOL`). On the 109 Fridays that is 37 skips, mostly because the traded strikes are too sparse far out of the money; count them in the results.

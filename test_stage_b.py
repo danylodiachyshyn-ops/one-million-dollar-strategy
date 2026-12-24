@@ -43,6 +43,7 @@ def test_skip_when_missing():
     c = fake_chain()
     assert pick_straddle(c[~((c.strike == 100000) & (c.kind == "P"))]) is None
     assert pick_condor(c[c.kind == "C"]) is None
+    assert pick_condor(c[c.strike != 120000]) is None   # nearest long call is 0.38 delta: too far from 0.10, so skip
     assert pick_straddle(c.iloc[0:0]) is None
 
 
