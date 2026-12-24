@@ -9,8 +9,8 @@ import pandas as pd
 from stage_b import chain_at, delta, load_prices, load_trades, payoff, pick_condor, pick_straddle
 
 BASE = Path(os.environ.get("STAGE_B_DATA", "data"))   # folder holding the two data files
-TRADES = Path(sys.argv[1]) if len(sys.argv) > 1 else BASE / "friday_entry_trades.parquet"
-PRICES = Path(sys.argv[2]) if len(sys.argv) > 2 else BASE / "deribit/history/btc_delivery_prices.csv"
+TRADES = BASE / "friday_entry_trades.parquet"
+PRICES = BASE / "deribit/history/btc_delivery_prices.csv"
 
 
 def fake_chain():
@@ -80,6 +80,8 @@ def test_real_data():
 
 
 if __name__ == "__main__":
+    # argv is read only here, so pytest's own arguments never become paths
+    TRADES, PRICES = (Path(a) for a in sys.argv[1:3]) if len(sys.argv) > 2 else (TRADES, PRICES)
     for name, f in list(globals().items()):
         if name.startswith("test_") and name != "test_real_data":
             f()
