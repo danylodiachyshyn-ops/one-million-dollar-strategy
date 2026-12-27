@@ -1,6 +1,6 @@
 """R1's decision boundary and R1 against CatBoost.   python experiment_r1_cutoff.py   (checks fixed in notes/step-11-r1-cutoff.md)
 
-Needs results/ledger.csv with the CatBoost rows (python experiment_catboost.py). Also writes results/nights.csv: one row per
+Needs results/ledger.csv with the CatBoost rows (python experiment_catboost.py) and results/ledger_hmm.csv (python experiment_hmm.py). Also writes results/nights.csv: one row per
 session with the 44 inputs of R1, every saved score, the gate and the net return.
 """
 import numpy as np
@@ -47,7 +47,8 @@ if __name__ == "__main__":
     F = hhr.features(d.x, d.flow, *hhr.ORIGINAL[0]).loc[d.dates]
     L = pd.read_csv(hhr.ROOT / "results/ledger.csv").pivot(index="date", columns="model", values="score")
     assert np.allclose(L.R1, s), "results/ledger.csv is out of date"
-    F.join(L.add_prefix("score_")).assign(gate=d.gate, net_bp=d.net).to_csv(hhr.ROOT / "results/nights.csv")
+    H = pd.read_csv(hhr.ROOT / "results/ledger_hmm.csv").pivot(index="date", columns="model", values="score")
+    F.join(L.add_prefix("score_")).join(H.filter(like="A4").add_prefix("score_")).assign(gate=d.gate, net_bp=d.net).to_csv(hhr.ROOT / "results/nights.csv")
 
     b = pd.cut(sw, [-np.inf, -.10, -.05, 0, .05, .10, np.inf])
     g = n.groupby(b, observed=False)
