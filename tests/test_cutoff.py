@@ -16,7 +16,7 @@ score, net = pd.Series(rng.normal(0, .1, 300), dates), pd.Series(rng.normal(0, 4
 def test_cutoffs_ignore_the_same_month_and_later():
     m = dates[200][:7]
     s2, n2 = score.copy(), net.copy()
-    s2[dates >= m + "-01"] += 5
+    s2[dates >= m + "-01"] *= -3
     n2[dates >= m + "-01"] *= -9
     for rule in (lambda p, _: p.quantile(.3), best_total):
         a, b = past_cutoff(score, net, dates, rule), past_cutoff(s2, n2, dates, rule)
