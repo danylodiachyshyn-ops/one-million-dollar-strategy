@@ -10,6 +10,6 @@ Added helper `hhr.past_spread`; `benchmarks.py` gained `score_r1, score_r2, scor
 
 Tests (`tests/test_ledger.py`): trades rebuilt from the ledger equal the benchmark trades for all four models; `expected_bp` is score times scale, and the scale does not move when today's or later returns change; `check` rejects duplicate rows, a late fit date and a missing column.
 
-Calibration of expected_bp on gated nights 2022-04 to 2026-11-11 (n=314): rank of realised net return against the forecast, correlation 0.16 for both R3a and R3b.
+Calibration of expected_bp on gated nights 2022-04 to 2026-11-11 (n=314): ordinary correlation of realised net return with the forecast: 0.16 for both R3a and R3b.
 The forecast is too spread out: realised = 7.8 + 0.40 x expected (R3a), 6.9 + 0.51 x expected (R3b). Mean expected 3.0 and 4.2 bp, mean realised 9.0 bp.
 So expected_bp is not a calibrated bp forecast. The decision step must set thresholds from past validation data, not read expected_bp at face value. (Calibration slope fitted in-sample, for information only.)
