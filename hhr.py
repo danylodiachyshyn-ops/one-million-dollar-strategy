@@ -78,13 +78,25 @@ def fit_predict(train, y, test):
     return design(test) @ np.linalg.solve(A.T @ A + penalty, A.T @ y.values)
 
 
-def walk_forward(x, flow, dates, settings, skip):
+def scaled(move):
+    """Divide a return series by the spread of its own past (std of the 42 values up to 2 sessions ago); clip at +-4."""
+    return (move / move.shift(2).rolling(42, min_periods=21).std()).clip(-4, 4)
+
+
+def default_label(x):
+    """The original label: ES 15:56 -> 10:01 next session, in dollars, scaled."""
+    return scaled(50 * (x.exit1 - x.pm1))
+
+
+def walk_forward(x, flow, dates, settings, skip, y=None, model=fit_predict, min_train=20):
     """Refit every month on finished nights only; average the scores of all settings.
 
     skip: number of most recent finished nights left out of each fit (averaged version 0, original version 4).
+    y: label per session, indexed like x (default: the original 10:01 label). A missing label drops that night from the fit.
+    model(train_features, train_label, test_features) -> one score per test row (default: the ridge in fit_predict).
+    min_train: a month with fewer usable training nights gets no score (NaN, so no trade) instead of a fit.
     """
-    move = 50 * (x.exit1 - x.pm1)                        # label: ES 15:56 -> 10:01 next session, in dollars
-    y = (move / move.shift(2).rolling(42, min_periods=21).std()).clip(-4, 4)
+    y = default_label(x) if y is None else y.reindex(x.index)
     complete = y.rolling(skip + 1).sum().shift(-skip).notna()
     month = dates.str[:7]
     members = []
@@ -94,7 +106,8 @@ def walk_forward(x, flow, dates, settings, skip):
         for m in month.unique():
             train = x.index[(x.index >= TRAIN_START) & (x.exit.shift(-skip) < m + "-01") & complete]
             test = dates[month == m]
-            parts.append(pd.Series(fit_predict(F.loc[train], y[train], F.loc[test]), test))
+            score = model(F.loc[train], y[train], F.loc[test]) if len(train) >= min_train else np.nan
+            parts.append(pd.Series(score, test))
         members.append(pd.concat(parts))
     return pd.concat(members, axis=1).mean(axis=1)
 
