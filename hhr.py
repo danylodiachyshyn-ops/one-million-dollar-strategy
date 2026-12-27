@@ -11,6 +11,7 @@ from pathlib import Path
 import itertools
 import numpy as np
 import pandas as pd
+from targets import execution_targets
 
 ROOT = Path(__file__).resolve().parent
 RIDGE = 0.25                 # ridge penalty per training row
@@ -132,8 +133,7 @@ def main():
     e = pd.read_csv(ROOT / "data/execution.csv", index_col="date")
     ok = e[["entry", "price_0000", "price_0826"]].notna().all(axis=1)
     dates = e.index
-    # half out at 00:00 with one extra tick of cost, half at 08:26; fee_bp = commissions and spread
-    net = 1e4 * ((e.price_0000 - 0.25 + e.price_0826) / 2 / e.entry - 1) - e.fee_bp
+    net = execution_targets(e, x).net_bp   # half out at 00:00 with one extra tick of cost, half at 08:26, minus fee_bp
     down = x.SPX_pm.diff().reindex(dates) < 0
     gate = down & volatility_gate(x, dates) & ok
     out = pd.DataFrame(dict(gate=gate, score_avg=walk_forward(x, flow, dates, AVERAGED, 0), score_orig=walk_forward(x, flow, dates, ORIGINAL, 4), net_bp=net))
