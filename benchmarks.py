@@ -2,7 +2,7 @@
 
     python benchmarks.py
 
-Every model is a function data -> boolean Series (True = trade this session). Built so far: B0, B1, B2.
+Every model is a function data -> boolean Series (True = trade this session). Built so far: B0, B1, B2, B3a, B3b.
 """
 import pandas as pd
 import hhr
@@ -42,6 +42,22 @@ def b2(d):
     return d.gate & (hhr.walk_forward(d.x, d.flow, d.dates, hhr.AVERAGED, 0) > 0)
 
 
+def b3(d, settings, skip):
+    label = hhr.scaled(d.net)    # the exact trade: half out at 00:00, half at 08:26, after costs, from the real entry
+    return d.gate & (hhr.walk_forward(d.x, d.flow, d.dates, settings, skip, y=label) > 0)
+
+
+def b3a(d):
+    """B3a: B1 (one setting, 4 newest nights left out) trained on the execution label instead of 15:56 -> 10:01.
+    The first score is in April 2022: the label needs 21 past values and the fit 20 finished nights."""
+    return b3(d, hhr.ORIGINAL, 4)
+
+
+def b3b(d):
+    """B3b: B2 (nine settings averaged, no nights left out) trained on the execution label."""
+    return b3(d, hhr.AVERAGED, 0)
+
+
 def evaluate(d, trades):
     rows = []
     for label, a, b in WINDOWS:
@@ -53,6 +69,6 @@ def evaluate(d, trades):
 
 if __name__ == "__main__":
     d = load()
-    res = evaluate(d, {"B0": b0(d), "B1": b1(d), "B2": b2(d)})
+    res = evaluate(d, {"B0": b0(d), "B1": b1(d), "B2": b2(d), "B3a": b3a(d), "B3b": b3b(d)})
     for w, g in res.groupby("window", sort=False):
         print(f"\n{w}\n" + g.drop(columns="window").round(3).to_string(index=False))

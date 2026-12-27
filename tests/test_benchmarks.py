@@ -43,6 +43,12 @@ def test_b2_matches_frozen_summary_and_trades():
     assert (bm.b2(d) == sessions.trade_avg).all()
 
 
+def test_b3_trades_only_inside_the_gate_and_not_before_april_2022():
+    for trade in (bm.b3a(d), bm.b3b(d)):
+        assert not (trade & ~bm.b0(d)).any()
+        assert not trade[:"2022-03-31"].any() and trade.sum() > 150
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
