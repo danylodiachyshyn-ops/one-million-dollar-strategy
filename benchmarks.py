@@ -1,8 +1,11 @@
-"""The benchmark models B0..B3, one function each, all judged by the same code on the same dates.
+"""The Ridge benchmark models R0..R3, one function each, all judged by the same code on the same dates.
 
     python benchmarks.py
 
-Every model is a function data -> boolean Series (True = trade this session). Built so far: B0, B1, B2, B3a, B3b.
+Naming (plan v2): R = the Ridge benchmarks below; B1..B4 are reserved for the component models
+(Ridge, CatBoost, XGBoost, HMM) that come later.
+
+Every model is a function data -> boolean Series (True = trade this session). Built so far: R0, R1, R2, R3a, R3b.
 """
 import pandas as pd
 import hhr
@@ -25,20 +28,20 @@ def load():
     return d
 
 
-def b0(d):
-    """B0: rules 1 and 2 only (S&P down since yesterday 15:50, VIX9D at or above its 40th percentile). No model."""
+def r0(d):
+    """R0: rules 1 and 2 only (S&P down since yesterday 15:50, VIX9D at or above its 40th percentile). No model."""
     return d.gate
 
 
-def b1(d):
-    """B1: original HHR. One setting (126-day standardisation, 5-day COR3M change), the 4 newest finished nights left out
-    of each monthly fit, the original 10:01 label, trade when B0 holds and the score is above zero."""
+def r1(d):
+    """R1: original HHR. One setting (126-day standardisation, 5-day COR3M change), the 4 newest finished nights left out
+    of each monthly fit, the original 10:01 label, trade when R0 holds and the score is above zero."""
     return d.gate & (hhr.walk_forward(d.x, d.flow, d.dates, hhr.ORIGINAL, 4) > 0)
 
 
-def b2(d):
-    """B2: averaged HHR. The mean score of nine ridge settings (standardisation over 63, 126 or 252 days x COR3M change over
-    3, 5 or 10 days), no nights left out of the fit, the original 10:01 label, trade when B0 holds and the score is above zero."""
+def r2(d):
+    """R2: averaged HHR. The mean score of nine ridge settings (standardisation over 63, 126 or 252 days x COR3M change over
+    3, 5 or 10 days), no nights left out of the fit, the original 10:01 label, trade when R0 holds and the score is above zero."""
     return d.gate & (hhr.walk_forward(d.x, d.flow, d.dates, hhr.AVERAGED, 0) > 0)
 
 
@@ -47,14 +50,14 @@ def b3(d, settings, skip):
     return d.gate & (hhr.walk_forward(d.x, d.flow, d.dates, settings, skip, y=label) > 0)
 
 
-def b3a(d):
-    """B3a: B1 (one setting, 4 newest nights left out) trained on the execution label instead of 15:56 -> 10:01.
+def r3a(d):
+    """R3a: R1 (one setting, 4 newest nights left out) trained on the execution label instead of 15:56 -> 10:01.
     The first score is in April 2022: the label needs 21 past values and the fit 20 finished nights."""
     return b3(d, hhr.ORIGINAL, 4)
 
 
-def b3b(d):
-    """B3b: B2 (nine settings averaged, no nights left out) trained on the execution label."""
+def r3b(d):
+    """R3b: R2 (nine settings averaged, no nights left out) trained on the execution label."""
     return b3(d, hhr.AVERAGED, 0)
 
 
@@ -69,6 +72,6 @@ def evaluate(d, trades):
 
 if __name__ == "__main__":
     d = load()
-    res = evaluate(d, {"B0": b0(d), "B1": b1(d), "B2": b2(d), "B3a": b3a(d), "B3b": b3b(d)})
+    res = evaluate(d, {"R0": r0(d), "R1": r1(d), "R2": r2(d), "R3a": r3a(d), "R3b": r3b(d)})
     for w, g in res.groupby("window", sort=False):
         print(f"\n{w}\n" + g.drop(columns="window").round(3).to_string(index=False))

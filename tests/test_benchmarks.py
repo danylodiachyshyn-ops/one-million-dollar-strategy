@@ -29,23 +29,23 @@ def check(model, name_in_summary, trade):
 
 
 def test_b0_matches_frozen_summary_and_gate():
-    check("B0", "no model (rule 1+2)", bm.b0(d))
-    assert (bm.b0(d) == sessions.gate).all()
+    check("R0", "no model (rule 1+2)", bm.r0(d))
+    assert (bm.r0(d) == sessions.gate).all()
 
 
 def test_b1_matches_frozen_summary_and_trades():
-    check("B1", "original HHR", bm.b1(d))
-    assert (bm.b1(d) == sessions.trade_orig).all()
+    check("R1", "original HHR", bm.r1(d))
+    assert (bm.r1(d) == sessions.trade_orig).all()
 
 
 def test_b2_matches_frozen_summary_and_trades():
-    check("B2", "averaged HHR (use this)", bm.b2(d))
-    assert (bm.b2(d) == sessions.trade_avg).all()
+    check("R2", "averaged HHR (use this)", bm.r2(d))
+    assert (bm.r2(d) == sessions.trade_avg).all()
 
 
 def test_b3_trades_only_inside_the_gate_and_not_before_april_2022():
-    for trade in (bm.b3a(d), bm.b3b(d)):
-        assert not (trade & ~bm.b0(d)).any()
+    for trade in (bm.r3a(d), bm.r3b(d)):
+        assert not (trade & ~bm.r0(d)).any()
         assert not trade[:"2022-03-31"].any() and trade.sum() > 150
 
 
