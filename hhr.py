@@ -15,6 +15,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent
 RIDGE = 0.25                 # ridge penalty per training row
 TRAIN_START = "2021-05-24"   # first training session
+SPLIT = "2026-11-11"         # last session of the main test period; later sessions are the small after-build sample
 # (standardisation window in days, horizon of the COR3M change in days)
 ORIGINAL = [(126, 5)]
 AVERAGED = list(itertools.product((63, 126, 252), (3, 5, 10)))   # nine settings, scores averaged
@@ -111,6 +112,20 @@ def summary(name, net, trade, sel):
                 sharpe=r.mean() / r.std() * 252 ** 0.5, max_drawdown=(eq / eq.cummax().clip(lower=1) - 1).min())
 
 
+def half_years(net, rules, ok):
+    """Mean bp per trade, trade count and Sharpe for each half-year, one column group per rule."""
+    d = net.index[ok]
+    half = pd.Series(d.str[:4] + "H" + np.where(d.str[5:7].astype(int) > 6, "2", "1"), d)
+    cols = {}
+    for name, t in rules.items():
+        r = (net * t)[ok] / 1e4
+        g, t = r.groupby(half), t[ok]
+        cols[name + " bp"] = net[ok][t].groupby(half[t]).mean()
+        cols[name + " trades"] = t.groupby(half).sum()
+        cols[name + " sharpe"] = g.mean() / g.std() * 252 ** 0.5
+    return pd.DataFrame(cols)
+
+
 def main():
     x = pd.read_csv(ROOT / "data/model_inputs.csv", index_col="date")
     flow = pd.read_csv(ROOT / "data/closing_activity.csv", index_col="date")
@@ -125,12 +140,13 @@ def main():
     out["trade_avg"] = gate & (out.score_avg > 0)
     out["trade_orig"] = gate & (out.score_orig > 0)
     rules = {"no model (rule 1+2)": gate, "averaged HHR (use this)": out.trade_avg, "original HHR": out.trade_orig}
-    periods = {"2022-01-03..2026-11-11": dates <= "2026-11-11", "2026-11-12..2026-12-18 (after the model was built)": dates > "2026-11-11"}
+    periods = {f"2022-01-03..{SPLIT}": dates <= SPLIT, f"after {SPLIT} (after the model was built)": dates > SPLIT}
     table = pd.DataFrame([dict(period=p, **summary(n, net, t, k & ok)) for p, k in periods.items() for n, t in rules.items()])
     (ROOT / "results").mkdir(exist_ok=True)
     out.to_csv(ROOT / "results/sessions.csv")
     e.join(out)[out.trade_avg].to_csv(ROOT / "results/trades_averaged.csv")
     table.to_csv(ROOT / "results/summary.csv", index=False)
+    half_years(net, rules, ok).to_csv(ROOT / "results/half_years.csv")
     show = table.copy()
     for c in ("win_rate", "total_return", "max_drawdown"):
         show[c] = (100 * show[c]).round(1).astype(str) + "%"
@@ -140,7 +156,9 @@ def main():
         print("\n" + p)
         print(g.drop(columns="period").to_string(index=False))
     reference = ROOT / "expected/sessions.csv"
-    if reference.exists():
+    if not reference.exists():
+        print("\nNo expected/sessions.csv found: nothing to compare with.")
+    else:
         r = pd.read_csv(reference, index_col="date")
         same = (r.trade_avg == out.trade_avg).all() and (r.trade_orig == out.trade_orig).all()
         gap = max((r[c] - out[c]).abs().max() for c in ("score_avg", "score_orig", "net_bp"))

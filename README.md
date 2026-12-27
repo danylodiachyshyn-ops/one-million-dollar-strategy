@@ -18,6 +18,7 @@ A ridge regression on 44 inputs known by 15:55, refitted at the start of each mo
 
 Two versions:
 - **Averaged HHR (use this one):** the average score of nine settings: standardisation over 63, 126 or 252 days, and a COR3M change over 3, 5 or 10 days.
+- **Original HHR:** one setting (standardisation over 126 days, COR3M change over 5 days), and the 4 most recent finished nights are left out of each monthly fit.
 
 
 ## Expected results (after costs, no leverage)
@@ -39,8 +40,13 @@ Two versions:
 | `data/model_inputs.csv` | 2021-01-04 to 2026-12-18 | Cboe indices at 09:55 (`VIX`, ...) and 15:50 (`VIX_pm`, ...); previous-day settlement and days to expiry of the first three VX futures with at least 6 days left (`prior1-3`, `dte1-3`); previous-day S&P 500 weight of the ten largest companies and sum of squared weights (`top10`, `hhi`); ES at 15:56 (`pm1`) and at 10:01 next session (`exit1`); `exit` = next session |
 | `data/closing_activity.csv` | from 2017 | ES one-minute bars 15:25-15:54: volume, signed volume share (`pressure`), log return, realised volatility |
 | `data/execution.csv` | 2022-01-03 to 2026-12-18 | ES contract, entry time and price, prices at 00:00 and 08:26, `fee_bp` (costs) |
-| `expected/` | | our sessions and summary, for the check |
+| `expected/` | | our sessions and summary, for the check (frozen copy of `results/`; `python hhr.py` compares sessions against it) |
 
-Prices are the opens of ES one-minute bars. On half days the index values are from 12:50 and the entry is at 12:56. Implied-correlation indices are missing in early 2021; a missing input counts as neutral. 2025-11-26 has no exit price and is left out.
+Prices are the opens of ES one-minute bars. On half days the index values are from 12:50 and the entry is at 12:56. Implied-correlation indices are missing until 2021-05-24 (`COR3M`) and until 2022-03-18 (all other `COR*` columns); a missing input counts as neutral. 2025-11-26 has no exit price and is left out.
 
 To check the inputs independently, rebuild them from the team's raw files (ES and VX one-minute bars and statistics, five-minute index history, daily S&P 500 weights). 
+
+## Other scripts and files
+- `eda.py` prints a plain-text summary of the three CSVs and saves it to `results/eda.md`.
+- `results/half_years.csv` (written by `hhr.py`) has mean bp, trade count and Sharpe per half-year for each rule.
+- `requirements-lock.txt` has the exact versions the frozen `expected/` files were made with (Python 3.14).
