@@ -78,9 +78,14 @@ def fit_predict(train, y, test):
     return design(test) @ np.linalg.solve(A.T @ A + penalty, A.T @ y.values)
 
 
+def past_spread(move):
+    """Std of the 42 most recent returns known on each session (values up to 2 sessions ago)."""
+    return move.shift(2).rolling(42, min_periods=21).std()
+
+
 def scaled(move):
-    """Divide a return series by the spread of its own past (std of the 42 values up to 2 sessions ago); clip at +-4."""
-    return (move / move.shift(2).rolling(42, min_periods=21).std()).clip(-4, 4)
+    """Divide a return series by the spread of its own past; clip at +-4."""
+    return (move / past_spread(move)).clip(-4, 4)
 
 
 def default_label(x):

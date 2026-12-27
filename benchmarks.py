@@ -36,29 +36,45 @@ def r0(d):
 def r1(d):
     """R1: original HHR. One setting (126-day standardisation, 5-day COR3M change), the 4 newest finished nights left out
     of each monthly fit, the original 10:01 label, trade when R0 holds and the score is above zero."""
-    return d.gate & (hhr.walk_forward(d.x, d.flow, d.dates, hhr.ORIGINAL, 4) > 0)
+    return d.gate & (score_r1(d) > 0)
 
 
 def r2(d):
     """R2: averaged HHR. The mean score of nine ridge settings (standardisation over 63, 126 or 252 days x COR3M change over
     3, 5 or 10 days), no nights left out of the fit, the original 10:01 label, trade when R0 holds and the score is above zero."""
-    return d.gate & (hhr.walk_forward(d.x, d.flow, d.dates, hhr.AVERAGED, 0) > 0)
+    return d.gate & (score_r2(d) > 0)
 
 
-def b3(d, settings, skip):
-    label = hhr.scaled(d.net)    # the exact trade: half out at 00:00, half at 08:26, after costs, from the real entry
-    return d.gate & (hhr.walk_forward(d.x, d.flow, d.dates, settings, skip, y=label) > 0)
+def exec_label(d):
+    """The exact trade: half out at 00:00, half at 08:26, after costs, from the real entry, scaled."""
+    return hhr.scaled(d.net)
+
+
+def score_r1(d):
+    return hhr.walk_forward(d.x, d.flow, d.dates, hhr.ORIGINAL, 4)
+
+
+def score_r2(d):
+    return hhr.walk_forward(d.x, d.flow, d.dates, hhr.AVERAGED, 0)
+
+
+def score_r3a(d):
+    return hhr.walk_forward(d.x, d.flow, d.dates, hhr.ORIGINAL, 4, y=exec_label(d))
+
+
+def score_r3b(d):
+    return hhr.walk_forward(d.x, d.flow, d.dates, hhr.AVERAGED, 0, y=exec_label(d))
 
 
 def r3a(d):
     """R3a: R1 (one setting, 4 newest nights left out) trained on the execution label instead of 15:56 -> 10:01.
     The first score is in April 2022: the label needs 21 past values and the fit 20 finished nights."""
-    return b3(d, hhr.ORIGINAL, 4)
+    return d.gate & (score_r3a(d) > 0)
 
 
 def r3b(d):
     """R3b: R2 (nine settings averaged, no nights left out) trained on the execution label."""
-    return b3(d, hhr.AVERAGED, 0)
+    return d.gate & (score_r3b(d) > 0)
 
 
 def evaluate(d, trades):
