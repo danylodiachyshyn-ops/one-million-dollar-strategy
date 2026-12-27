@@ -2,7 +2,7 @@
 
     python benchmarks.py
 
-Every model is a function data -> boolean Series (True = trade this session). Built so far: B0.
+Every model is a function data -> boolean Series (True = trade this session). Built so far: B0, B1.
 """
 import pandas as pd
 import hhr
@@ -30,6 +30,12 @@ def b0(d):
     return d.gate
 
 
+def b1(d):
+    """B1: original HHR. One setting (126-day standardisation, 5-day COR3M change), the 4 newest finished nights left out
+    of each monthly fit, the original 10:01 label, trade when B0 holds and the score is above zero."""
+    return d.gate & (hhr.walk_forward(d.x, d.flow, d.dates, hhr.ORIGINAL, 4) > 0)
+
+
 def evaluate(d, trades):
     rows = []
     for label, a, b in WINDOWS:
@@ -41,6 +47,6 @@ def evaluate(d, trades):
 
 if __name__ == "__main__":
     d = load()
-    res = evaluate(d, {"B0": b0(d)})
+    res = evaluate(d, {"B0": b0(d), "B1": b1(d)})
     for w, g in res.groupby("window", sort=False):
         print(f"\n{w}\n" + g.drop(columns="window").round(3).to_string(index=False))

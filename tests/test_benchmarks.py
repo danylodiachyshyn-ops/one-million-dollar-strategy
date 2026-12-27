@@ -33,6 +33,11 @@ def test_b0_matches_frozen_summary_and_gate():
     assert (bm.b0(d) == sessions.gate).all()
 
 
+def test_b1_matches_frozen_summary_and_trades():
+    check("B1", "original HHR", bm.b1(d))
+    assert (bm.b1(d) == sessions.trade_orig).all()
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
