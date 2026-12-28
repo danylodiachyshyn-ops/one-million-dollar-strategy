@@ -54,9 +54,12 @@ To check the inputs independently, rebuild them from the team's raw files (ES an
 ## Folders
 | Folder | What is in it |
 |---|---|
-| `working/` | What we rely on. `hhr.py` the strategy, `targets.py` exact trade returns, `benchmarks.py` models R0 to R3, `evaluation.py` comparisons with uncertainty, `ledger.py` saved forecasts, `eda.py` data summary, `fetch_history.py` free price history |
-| `tested/` | Experiments that were run and gave no improvement, or answered one question. CatBoost (`experiment_catboost.py`, `models.py`): rejected. HMM regimes (`experiment_hmm.py`, `hmm.py`, `regimes.py`): rejected. R1's zero cutoff (`experiment_r1_cutoff.py`): kept at zero, edge not robust. Plain rules on 2012-2021 (`experiment_history.py`): weak. Models trained on 2012-2020 (`experiment_longtrain.py`): rejected |
+| `working/` | What we rely on. `hhr.py` the strategy, `targets.py` exact trade returns, `benchmarks.py` models R0 to R3, `evaluation.py` comparisons with uncertainty, `eda.py` data summary, `fetch_history.py` free price history |
+| `tested/` | `experiment_history.py`: plain rules on 2012-2021, result weak. Kept for the crash-limit test |
 | `tests/` | Automatic checks for both folders |
 | `notes/` | One note per step, with settings fixed in advance and results. File names in older notes are from before the folders existed |
 
 R3a and R3b (Ridge on the exact trade return) gave no gain either. They stay in `working/benchmarks.py` because the comparisons use them.
+
+## Removed experiments
+CatBoost, HMM regimes, R1's zero cutoff and models trained on 2012-2020 gave no improvement and were deleted. Results are in `notes/` (steps 8 to 11 and 15). To get a script back: `git checkout 7bc14af -- tested working/ledger.py tests`.
