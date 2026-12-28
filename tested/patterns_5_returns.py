@@ -5,9 +5,10 @@ First script that joins patterns with returns. Pass marks: notes/step-16-pattern
 from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from patterns_4_gate1 import KEY, fdr, mp  # noqa: E402
+from patterns_4_gate1 import KEY, mp  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from scipy.stats import false_discovery_control  # noqa: E402
 
 BLOCK, DRAWS, MIN_NIGHTS = 10, 4000, 20
 
@@ -78,7 +79,7 @@ if __name__ == "__main__":
                 tests.append(test(f"{label} {m}", (g.motif == m).values, r, year, orders, rng))
         tests.append(test(f"{label} novelty", g.novelty.values, r, year, orders, rng))
     perf, t = pd.concat(perf).set_index(["config", "motif"]), pd.DataFrame(tests)
-    t["p_fdr"] = fdr(t.p)
+    t["p_fdr"] = false_discovery_control(t.p)
     t["passes"] = (t.p_fdr <= 0.10) & (t.years_same_sign >= 4) & (np.sign(t.without_extremes) == np.sign(t.effect_bp))
     perf.to_csv(mp.OUT / "motif_performance.csv")
     t.to_csv(mp.OUT / "gate2.csv", index=False)

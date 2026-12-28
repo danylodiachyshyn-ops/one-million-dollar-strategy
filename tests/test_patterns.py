@@ -87,12 +87,6 @@ def test_gate2_finds_a_real_effect_and_not_noise():
     assert 0.2 < np.mean(ps) < 0.8 and miss["p"] > 0.01
 
 
-def test_fdr_matches_scipy():
-    from scipy.stats import false_discovery_control
-    p = RNG.random(40) ** 3
-    assert np.allclose(g1.fdr(p), false_discovery_control(p))
-
-
 def test_session_with_a_missing_minute_is_left_out():
     rows = [dict(ts_event="", open=100.0, high=101.0, low=99.0, close=100.0 + (k % 3 - 1), volume=10 + k, symbol="ESH5", date=day, clock=start + k)
             for day, start in (("2025-01-06", data.NORMAL), ("2025-01-07", data.NORMAL), ("2025-07-03", data.HALF)) for k in range(30)]

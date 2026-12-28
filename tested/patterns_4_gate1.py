@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import patterns_3_matrix_profile as mp  # noqa: E402  (first: it limits the threads per process)
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from scipy.stats import false_discovery_control  # noqa: E402
 
 SHUFFLES, EVERY = 99, 4
 KEY = ["channel", "length", "version"]
@@ -42,16 +43,6 @@ def against_chance(config):
     return dict(zip(KEY, config), real=real, shuffled=null.mean(), p=(1 + (null >= real).sum()) / (1 + SHUFFLES))
 
 
-def fdr(p):
-    """Benjamini-Hochberg adjusted p-values."""
-    p = np.asarray(p, float)
-    order = np.argsort(p)
-    adj = np.minimum.accumulate((p[order] * len(p) / np.arange(1, len(p) + 1))[::-1])[::-1]
-    out = np.empty(len(p))
-    out[order] = np.minimum(adj, 1)
-    return out
-
-
 def steadiness(config):
     channel, length, version = config
     pick = lambda t: t[(t.channel == channel) & (t.length == length) & (t.version == version)]
@@ -73,7 +64,7 @@ if __name__ == "__main__":
     with ProcessPoolExecutor(8) as pool:
         chance, steady = pool.map(against_chance, jobs), pool.map(steadiness, jobs)
         t = pd.DataFrame(chance).merge(pd.DataFrame(steady), on=KEY)
-    t["lift"], t["p_fdr"] = t.real / t.shuffled, fdr(t.p)
+    t["lift"], t["p_fdr"] = t.real / t.shuffled, false_discovery_control(t.p)
     t["a_chance"], t["b_years"] = t.p_fdr <= 0.05, t.years_worst >= 8
     t["c_steady"], t["d_seen"] = (t.kept_monthly >= 0.8) & (t.first_still_there >= 3), t.matched_after >= 0.5
     t["passes"] = t[["a_chance", "b_years", "c_steady", "d_seen"]].all(axis=1)
