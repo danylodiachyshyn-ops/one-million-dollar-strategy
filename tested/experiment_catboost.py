@@ -1,13 +1,17 @@
-"""Test A2: CatBoost against the Ridge benchmarks.   python experiment_catboost.py   (settings fixed in notes/step-9-catboost.md)"""
+"""Test A2: CatBoost against the Ridge benchmarks.   python tested/experiment_catboost.py   (settings fixed in notes/step-9-catboost.md)"""
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 import os
+from pathlib import Path
+import sys
 import pandas as pd
-import benchmarks as bm
-import evaluation as ev
-import hhr
-import ledger
-import models
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "working"))
+import benchmarks as bm  # noqa: E402
+import evaluation as ev  # noqa: E402
+import hhr  # noqa: E402
+import ledger  # noqa: E402
+import models  # noqa: E402
 
 
 LABELS = {"B2_1001": lambda d: None, "B2_exec": bm.exec_label}

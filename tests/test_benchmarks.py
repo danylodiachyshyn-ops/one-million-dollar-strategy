@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT / "working"), str(ROOT / "tested")]
 import benchmarks as bm  # noqa: E402
 
 d = bm.load()

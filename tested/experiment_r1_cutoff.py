@@ -1,13 +1,17 @@
-"""R1's decision boundary and R1 against CatBoost.   python experiment_r1_cutoff.py   (checks fixed in notes/step-11-r1-cutoff.md)
+"""R1's decision boundary and R1 against CatBoost.   python tested/experiment_r1_cutoff.py   (checks fixed in notes/step-11-r1-cutoff.md)
 
-Needs results/ledger.csv with the CatBoost rows (python experiment_catboost.py) and results/ledger_hmm.csv (python experiment_hmm.py). Also writes results/nights.csv: one row per
+Needs results/ledger.csv with the CatBoost rows (python tested/experiment_catboost.py) and results/ledger_hmm.csv (python tested/experiment_hmm.py). Also writes results/nights.csv: one row per
 session with the 44 inputs of R1, every saved score, the gate and the net return.
 """
+from pathlib import Path
+import sys
 import numpy as np
 import pandas as pd
-import benchmarks as bm
-import evaluation as ev
-import hhr
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "working"))
+import benchmarks as bm  # noqa: E402
+import evaluation as ev  # noqa: E402
+import hhr  # noqa: E402
 
 GRID = np.round(np.arange(-0.10, 0.101, 0.025), 3)
 WARMUP = 50

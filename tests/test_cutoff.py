@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT / "working"), str(ROOT / "tested")]
 from experiment_r1_cutoff import WARMUP, best_total, past_cutoff  # noqa: E402
 
 dates = pd.Index(pd.bdate_range("2022-01-03", periods=300).strftime("%Y-%m-%d"))

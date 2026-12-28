@@ -1,6 +1,6 @@
 """HHR: ES overnight rebound after a nervous fall. Python 3.9+, numpy, pandas.
 
-    python hhr.py            run the model, write results/, compare with expected/
+    python working/hhr.py            run the model, write results/, compare with expected/
 
 Rule: buy ES at 15:56 New York (Friday signals: Sunday 18:06), sell half at 00:00 and half at 08:26, if
   1. the S&P 500 at 15:50 is below its 15:50 level of the previous session,
@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 from targets import execution_targets
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 RIDGE = 0.25                 # ridge penalty per training row
 TRAIN_START = "2021-05-24"   # first training session
 SPLIT = "2026-11-11"         # last session of the main test period; later sessions are the small after-build sample

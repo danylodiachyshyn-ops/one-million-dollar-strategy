@@ -1,4 +1,4 @@
-"""Free price history before our own data, saved to data/history/ (not in git).   pip install histdata pyarrow; python fetch_history.py
+"""Free price history before our own data, saved to data/history/ (not in git).   pip install histdata pyarrow; python working/fetch_history.py
 
   spx_1m.parquet   S&P 500 CFD, one-minute bid bars 2011-2025 from histdata.com, New York clock (their FAQ says fixed EST; it is not)
   VIXCLS.csv, VXVCLS.csv   daily closes of VIX and VIX3M from FRED. The close is after our 15:56 entry: use the previous day's only.
@@ -12,7 +12,7 @@ import urllib.request
 import zipfile
 import pandas as pd
 
-OUT = Path(__file__).resolve().parent / "data/history"
+OUT = Path(__file__).resolve().parent.parent / "data/history"
 
 
 def read_zip(path):

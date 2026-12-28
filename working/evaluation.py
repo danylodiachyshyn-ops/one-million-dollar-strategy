@@ -1,6 +1,6 @@
 """Judge any trade series: paired same-date comparison with uncertainty, cost stress, half-year view.
 
-    python evaluation.py
+    python working/evaluation.py
 
 A model is a boolean Series (trade yes/no per session), as in benchmarks.py. Returns are per session in bp
 (net return on a trade night, 0 otherwise), so two models are compared on exactly the same sessions.

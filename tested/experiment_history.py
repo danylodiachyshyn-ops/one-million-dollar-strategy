@@ -1,15 +1,18 @@
 """R0 (rules 1 and 2, no model) on 2012-2021 from free data. Rules and pass mark: notes/step-14-history-test.md
 
-    python experiment_history.py check     2022-2025, against our own data
-    python experiment_history.py run       2012-2021
-Needs data/history/ (python fetch_history.py).
+    python tested/experiment_history.py check     2022-2025, against our own data
+    python tested/experiment_history.py run       2012-2021
+Needs data/history/ (python working/fetch_history.py).
 """
+from pathlib import Path
 import sys
 import numpy as np
 import pandas as pd
-import benchmarks as bm
-import evaluation as ev
-import hhr
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "working"))
+import benchmarks as bm  # noqa: E402
+import evaluation as ev  # noqa: E402
+import hhr  # noqa: E402
 
 H = hhr.ROOT / "data/history"
 COST_POINTS = 0.125 + 0.4646        # extra tick on half the position + the fee of early 2022, in index points per round trip

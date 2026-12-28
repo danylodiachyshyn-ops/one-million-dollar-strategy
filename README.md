@@ -3,7 +3,7 @@
 ## Run
 ```
 pip install -r requirements.txt
-python hhr.py
+python working/hhr.py
 ```
 It takes a few seconds, writes `results/`, and compares every session with `expected/`. The last line should say `OK, identical trades`. Any "matmul" warnings on a Mac are harmless.
 
@@ -40,13 +40,23 @@ Two versions:
 | `data/model_inputs.csv` | 2021-01-04 to 2026-12-18 | Cboe indices at 09:55 (`VIX`, ...) and 15:50 (`VIX_pm`, ...); previous-day settlement and days to expiry of the first three VX futures with at least 6 days left (`prior1-3`, `dte1-3`); previous-day S&P 500 weight of the ten largest companies and sum of squared weights (`top10`, `hhi`); ES at 15:56 (`pm1`) and at 10:01 next session (`exit1`); `exit` = next session |
 | `data/closing_activity.csv` | from 2017 | ES one-minute bars 15:25-15:54: volume, signed volume share (`pressure`), log return, realised volatility |
 | `data/execution.csv` | 2022-01-03 to 2026-12-18 | ES contract, entry time and price, prices at 00:00 and 08:26, `fee_bp` (costs) |
-| `expected/` | | our sessions and summary, for the check (frozen copy of `results/`; `python hhr.py` compares sessions against it) |
+| `expected/` | | our sessions and summary, for the check (frozen copy of `results/`; `python working/hhr.py` compares sessions against it) |
 
 Prices are the opens of ES one-minute bars. On half days the index values are from 12:50 and the entry is at 12:56. Implied-correlation indices are missing until 2021-05-24 (`COR3M`) and until 2022-03-18 (all other `COR*` columns); a missing input counts as neutral. 2025-11-26 has no exit price and is left out.
 
 To check the inputs independently, rebuild them from the team's raw files (ES and VX one-minute bars and statistics, five-minute index history, daily S&P 500 weights). 
 
 ## Other scripts and files
-- `eda.py` prints a plain-text summary of the three CSVs and saves it to `results/eda.md`.
-- `results/half_years.csv` (written by `hhr.py`) has mean bp, trade count and Sharpe per half-year for each rule.
+- `working/eda.py` prints a plain-text summary of the three CSVs and saves it to `results/eda.md`.
+- `results/half_years.csv` (written by `working/hhr.py`) has mean bp, trade count and Sharpe per half-year for each rule.
 - `requirements-lock.txt` has the exact versions the frozen `expected/` files were made with (Python 3.14).
+
+## Folders
+| Folder | What is in it |
+|---|---|
+| `working/` | What we rely on. `hhr.py` the strategy, `targets.py` exact trade returns, `benchmarks.py` models R0 to R3, `evaluation.py` comparisons with uncertainty, `ledger.py` saved forecasts, `eda.py` data summary, `fetch_history.py` free price history |
+| `tested/` | Experiments that were run and gave no improvement, or answered one question. CatBoost (`experiment_catboost.py`, `models.py`): rejected. HMM regimes (`experiment_hmm.py`, `hmm.py`, `regimes.py`): rejected. R1's zero cutoff (`experiment_r1_cutoff.py`): kept at zero, edge not robust. Plain rules on 2012-2021 (`experiment_history.py`): weak |
+| `tests/` | Automatic checks for both folders |
+| `notes/` | One note per step, with settings fixed in advance and results. File names in older notes are from before the folders existed |
+
+R3a and R3b (Ridge on the exact trade return) gave no gain either. They stay in `working/benchmarks.py` because the comparisons use them.

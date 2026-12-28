@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT / "working"), str(ROOT / "tested")]
 from targets import execution_targets  # noqa: E402
 
 e = pd.read_csv(ROOT / "data/execution.csv", index_col="date")

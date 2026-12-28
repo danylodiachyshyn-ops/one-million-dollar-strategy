@@ -1,6 +1,6 @@
 """Forecast ledger: one row per (session, model). Every model writes its forecasts here, nothing else is shared.
 
-    python ledger.py        builds results/ledger.csv for R1, R2, R3a, R3b and checks it
+    python working/ledger.py        builds results/ledger.csv for R1, R2, R3a, R3b and checks it
 
 Columns
   date          signal session

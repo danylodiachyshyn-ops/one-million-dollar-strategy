@@ -1,6 +1,6 @@
 """The Ridge benchmark models R0..R3, one function each, all judged by the same code on the same dates.
 
-    python benchmarks.py
+    python working/benchmarks.py
 
 Naming (plan v2): R = the Ridge benchmarks below; B1..B4 are reserved for the component models
 (Ridge, CatBoost, XGBoost, HMM) that come later.

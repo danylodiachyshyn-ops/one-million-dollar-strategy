@@ -1,13 +1,17 @@
-"""Test A4: Ridge plus HMM regime probabilities.   python experiment_hmm.py   (settings fixed in notes/step-10-hmm.md)"""
+"""Test A4: Ridge plus HMM regime probabilities.   python tested/experiment_hmm.py   (settings fixed in notes/step-10-hmm.md)"""
 from concurrent.futures import ProcessPoolExecutor
 import os
+from pathlib import Path
+import sys
 import numpy as np
 import pandas as pd
-import benchmarks as bm
-import evaluation as ev
-import hhr
-import ledger
-import regimes
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "working"))
+import benchmarks as bm  # noqa: E402
+import evaluation as ev  # noqa: E402
+import hhr  # noqa: E402
+import ledger  # noqa: E402
+import regimes  # noqa: E402
 
 SEEDS, STATES = range(5), (2, 3)
 

@@ -1,12 +1,12 @@
 """EDA for the HHR data. Prints plain text an LLM (or a person) can read in one pass, and saves it to results/eda.md.
 
-    python eda.py
+    python working/eda.py
 """
 from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 FILES = ["model_inputs", "closing_activity", "execution"]
 out = []
 
