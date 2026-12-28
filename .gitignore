@@ -2,3 +2,4 @@ results/
 .idea/
 .venv/
 __pycache__/
+data/history/
