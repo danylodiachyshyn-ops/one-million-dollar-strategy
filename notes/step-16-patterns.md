@@ -30,3 +30,26 @@ The years were used in earlier steps, so nothing here is an untouched test. No r
 Only a passing result may become an R1 overlay.
 
 Details fixed before running step 4: the shuffle comparison uses every fourth session (620, spread over all years) for real and shuffled data alike, 99 shuffles, one-sided p-values. The measure is the mean number of sessions matched by the five motifs.
+
+## Result: rejected, no R1 overlay
+**Step 1, data.** 2,479 sessions with all 30 minutes, 20 of them half days, none incomplete. The panel rebuilds `closing_activity.csv` exactly. The last 25 sessions of our files are after the last bar. 348 gated sessions, 252 R1 trades. Costs are counted once (0.76 bp fee + 0.24 bp extra tick).
+
+**Step 2, baselines.** R1 and R2 trades are identical to `expected/`; CatBoost and HMM give the numbers of steps 9 and 10. On all sessions with bars: R0 8.3 bp, R1 15.4, R2 12.4, CatBoost 10.9, HMM 14.5.
+
+**Step 4, gate 1.** 2 of 40 configurations pass.
+- Returns, cumulative move and volatility: none of 24 repeats more often than the same minutes in random order. Gradual selling, selling with recovery and so on do occur, but as often as in shuffled data.
+- Volume repeats clearly more than chance (10-minute shapes 3 times, 15-minute 4.7 times), but beyond 5 minutes the matches are too rare or too unsteady. The 5-minute shapes pass (1.2 times chance).
+- Pressure: the 5-minute shapes pass with a small margin (1.09 times chance, adjusted p 0.04, close to the limit).
+- `step-16-motifs.png` shows the ten motifs: volume jumps that fade, and pressure turning from one side to the other.
+
+**Step 5, gate 2.** 0 of 12 tests pass. Smallest p-value 0.15 before and 0.97 after correction.
+- Largest effects: volume M3 (spike in the third minute, then fading) +10.7 bp (90% interval -0.8 to 22.2) and pressure M2 (three minutes of buying, then two of selling) +9.2 bp (-1.5 to 19.4).
+- The most unusual sessions (April 2025, May 2022) are unusual by size. Novelty does not explain what is left of the return either.
+
+**What this does and does not show**
+- It does not prove that the closing path is useless. The 90% intervals are about 9 to 15 bp wide on each side, so an effect below roughly 10 bp would be missed.
+- It covers patterns of 5 to 30 minutes in one-minute bars under this definition of a match. Real buyer/seller data was not tested.
+- The tests plant a pattern and an effect of 35 bp and find both; distances agree with `stumpy`.
+- DTW, functional PCA, change points and archetypes were not run. The plan makes them wait for stable structure here. In the price channels there is none beyond chance.
+
+Run: `pip install -r requirements-research.txt`, then the six scripts in order. Step 1 needs the path of the Databento file and the `zstd` program; the bars and `results/patterns/` are not in git. Step 4 takes about 2 minutes, the others under 30 seconds. `patterns_6_charts.py` draws the motifs and lists the unusual sessions.

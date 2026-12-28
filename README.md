@@ -49,13 +49,13 @@ To check the inputs independently, rebuild them from the team's raw files (ES an
 ## Other scripts and files
 - `working/eda.py` prints a plain-text summary of the three CSVs and saves it to `results/eda.md`.
 - `results/half_years.csv` (written by `working/hhr.py`) has mean bp, trade count and Sharpe per half-year for each rule.
-- `requirements-lock.txt` has the exact versions the frozen `expected/` files were made with (Python 3.14).
+- `requirements-lock.txt` has the exact versions the frozen `expected/` files were made with (Python 3.14). `requirements-research.txt` is for the pattern scripts.
 
 ## Folders
 | Folder | What is in it |
 |---|---|
 | `working/` | What we rely on. `hhr.py` the strategy, `targets.py` exact trade returns, `benchmarks.py` models R0 to R3, `evaluation.py` comparisons with uncertainty, `eda.py` data summary, `fetch_history.py` free price history |
-| `tested/` | `experiment_history.py`: plain rules on 2012-2021, result weak. Kept for the crash-limit test |
+| `tested/` | `experiment_history.py`: plain rules on 2012-2021, result weak. Kept for the crash-limit test. `patterns_1_data.py` to `patterns_6_charts.py`: recurring patterns in the last 30 minutes, one script per step, no gain over R1 (`notes/step-16-patterns.md`) |
 | `tests/` | Automatic checks for both folders |
 | `notes/` | One note per step, with settings fixed in advance and results. File names in older notes are from before the folders existed |
 
