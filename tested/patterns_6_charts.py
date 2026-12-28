@@ -38,7 +38,7 @@ if __name__ == "__main__":
             minutes = np.arange(1, c.length + 1)
             ax.plot(minutes, members[np.random.default_rng(0).choice(len(members), min(25, len(members)), replace=False)].T, color=GRAY, lw=0.7)
             ax.plot(minutes, members.mean(axis=0), color=BLUE, lw=2)
-            ax.set_title(f"{TITLES.get(c.channel, c.channel)} {m.name}\nin {m.sessions:,} of {len(x):,} sessions", fontsize=9, color=INK, loc="left")
+            ax.set_title(f"{TITLES.get(c.channel, c.channel)} {m.name}\nin {m.sessions:,} of {(x.index < m.month).sum():,} sessions", fontsize=9, color=INK, loc="left")
             ax.set_facecolor(SURFACE)
             ax.axhline(0, color=GRAY, lw=0.6)
             ax.spines[["top", "right", "left"]].set_visible(False)

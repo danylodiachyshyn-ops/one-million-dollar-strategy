@@ -40,7 +40,7 @@ Details of the shuffle comparison (written before running step 4, but committed 
 - Returns, cumulative move and volatility: none of 24 repeats more often than the same minutes in random order. Gradual selling, selling with recovery and so on do occur, but as often as in shuffled data.
 - Volume repeats clearly more than chance (10-minute shapes 3 times, 15-minute 4.7 times), but beyond 5 minutes the matches are too rare or too unsteady. The 5-minute shapes pass (1.2 times chance).
 - Pressure: the 5-minute shapes pass. The effect is small (1.09 times chance) but clear, about 8 standard deviations above shuffled data. Both 10-minute versions also repeat more than chance (1.15 and 1.24 times) but are too rare. The adjusted p of 0.04 is the lowest value 99 shuffles gave here; ten configurations share it, so it does not rank them.
-- `step-16-motifs.png` shows the ten motifs: volume jumps that fade, and pressure turning from one side to the other.
+- `step-16-motifs.png` shows the ten motifs. The five volume motifs are the same jump, most often the one at 15:50, at five positions in the window. The pressure motifs are two turns (buying to selling, selling to buying) at different positions. So gate 2 compares positions of the same shapes, not ten different closing patterns.
 
 **Step 5, gate 2.** 0 of 12 tests pass. Smallest p-value 0.15 before and 0.97 after correction.
 - Largest effects: volume M3 (spike in the third minute, then fading) +10.7 bp (90% interval -0.8 to 22.2) and pressure M2 (three minutes of buying, then two of selling) +9.2 bp (-1.5 to 19.4).
