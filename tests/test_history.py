@@ -18,9 +18,9 @@ if READY:
 
 def test_known_years_match_our_trades():
     if READY:
-        for y in ("2022", "2024", "2025"):         # 2023 has patchy bars
-            both = d.index[d.ok & (d.index.str[:4] == y) & (d.index < "2025-12-20")].intersection(own.dates[own.ok])
-            assert len(both) > 220 and d.net[both].corr(own.net[both]) > 0.998, y
+        for y in ("2022", "2024", "2025", "2026"):         # 2023 has patchy bars; 2026 ends in November
+            both = d.index[d.ok & (d.index.str[:4] == y)].intersection(own.dates[own.ok])
+            assert len(both) > 200 and d.net[both].corr(own.net[both]) > 0.998, y
 
 
 def test_gate_ignores_later_data():

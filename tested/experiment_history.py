@@ -1,6 +1,6 @@
 """R0 (rules 1 and 2, no model) on 2012-2021 from free data. Rules and pass mark: notes/step-14-history-test.md
 
-    python tested/experiment_history.py check     2022-2025, against our own data
+    python tested/experiment_history.py check     2022-2026, against our own data
     python tested/experiment_history.py run       2012-2021
 Needs data/history/ (python working/fetch_history.py).
 """
@@ -27,7 +27,19 @@ def file_clock(ts):
     return known.where(known < "2019-01-01", london).reindex(ts.index)
 
 
-def sessions(bars, vix):
+def price_at(bars, ts, stale=15):
+    """Open of the first bar within 5 minutes; if there is none, the last close of the `stale` minutes before."""
+    t, o, c = bars.time.values, bars.open.values, bars.close.values
+    ts = file_clock(ts)
+    ts, known = ts.fillna(pd.Timestamp("1990-01-01")).values, ts.notna().values
+    i = np.searchsorted(t, ts)
+    nxt, prv = np.minimum(i, len(t) - 1), np.maximum(i - 1, 0)
+    soon = (i < len(t)) & (t[nxt] - ts <= np.timedelta64(5, "m"))
+    recent = (i > 0) & (ts - t[prv] <= np.timedelta64(stale, "m"))
+    return np.where(known & soon, o[nxt], np.where(known & recent, c[prv], np.nan))
+
+
+def sessions(bars, vix, exit_stale=15):
     """One row per trading day (a day with a VIX close), with rules, prices and returns. Same calendar rules as data/execution.csv."""
     vix = vix.dropna()
     vix = vix[(vix.index < "2022-01-01") | vix.index.isin(pd.to_datetime(pd.read_csv(hhr.ROOT / "data/model_inputs.csv").date))]   # later VIX has values on holidays
@@ -35,26 +47,15 @@ def sessions(bars, vix):
     day = d.index.to_series()
     d["exit"] = day.shift(-1)
     hold = (d.exit - day).dt.days
-    tg = (day.dt.month == 11) & (day.dt.dayofweek == 4) & day.dt.day.between(23, 29)              # day after Thanksgiving
+    tg = (day.dt.month == 11) & (day.dt.day_of_week == 4) & day.dt.day.between(23, 29)              # day after Thanksgiving
     half = tg | day.dt.strftime("%m-%d").isin(["07-03", "12-24"])
-    sunday = (day.dt.dayofweek == 4) & (hold == 3)
+    sunday = (day.dt.day_of_week == 4) & (hold == 3)
     close = day + np.where(half, 12 * 60 + 55, 15 * 60 + 55) * MIN
     entry = (close + MIN).where(~sunday, day + pd.Timedelta("2D18h6min"))
 
-    t, o, c = bars.time.values, bars.open.values, bars.close.values
-
-    def price(ts):
-        """Open of the first bar within 5 minutes; if there is none, the last close of the 15 minutes before."""
-        ts = file_clock(ts)
-        ts, known = ts.fillna(pd.Timestamp("1990-01-01")).values, ts.notna().values
-        i = np.searchsorted(t, ts)
-        nxt, prv = np.minimum(i, len(t) - 1), np.maximum(i - 1, 0)
-        soon = (i < len(t)) & (t[nxt] - ts <= np.timedelta64(5, "m"))
-        recent = (i > 0) & (ts - t[prv] <= np.timedelta64(15, "m"))
-        return np.where(known & soon, o[nxt], np.where(known & recent, c[prv], np.nan))
-
-    d["spx"], d["entry"] = price(close), price(entry)
-    d["p0"], d["p8"] = price(d.exit), price(d.exit + 506 * MIN)
+    d["close"] = close
+    d["spx"], d["entry"] = price_at(bars, close), price_at(bars, entry)
+    d["p0"], d["p8"] = price_at(bars, d.exit, exit_stale), price_at(bars, d.exit + 506 * MIN, exit_stale)
     d["gross"] = 1e4 * ((d.p0 + d.p8) / 2 / d.entry - 1)
     d["net"] = d.gross - 1e4 * COST_POINTS / d.entry
     limit = {}
@@ -92,9 +93,9 @@ if __name__ == "__main__":
     d = load()
     if sys.argv[1:] == ["check"]:
         own = bm.load()
-        d = d[(d.index >= "2022-01-01") & (d.index < "2025-12-20")]
+        d = d[(d.index >= "2022-01-01") & (d.index < own.dates[-1])]
         both = d.index[d.ok].intersection(own.dates[own.ok])
-        print("sessions", len(d), "usable", d.ok.sum(), "| in our data", ((own.dates >= "2022") & (own.dates < "2025-12-20")).sum(), "| both", len(both))
+        print("sessions", len(d), "usable", d.ok.sum(), "| in our data", ((own.dates >= "2022") & (own.dates < own.dates[-1])).sum(), "| both", len(both))
         a, b = d.loc[both], own.net[both]
         print("net return: corr %.4f, mean difference %.2f bp, median |difference| %.2f" % (a.net.corr(b), (a.net - b).mean(), (a.net - b).abs().median()))
         g = own.gate[both]
