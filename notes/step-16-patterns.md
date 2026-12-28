@@ -28,3 +28,5 @@ The years were used in earlier steps, so nothing here is an untouched test. No r
 
 **Gate 2.** Gated sessions only (rules 1 and 2). Net return after removing what R1's score, the 30-minute return and log realised volatility explain (straight-line fit). For each motif with at least 20 gated sessions: mean of its sessions minus the others. For each configuration also the slope on novelty. p-values from shuffling blocks of 10 sessions. A result passes if it holds at 10% false discovery rate over all tests, has the same sign in at least 4 of 5 years, and keeps its sign without its two best and two worst nights.
 Only a passing result may become an R1 overlay.
+
+Details fixed before running step 4: the shuffle comparison uses every fourth session (620, spread over all years) for real and shuffled data alike, 99 shuffles, one-sided p-values. The measure is the mean number of sessions matched by the five motifs.
