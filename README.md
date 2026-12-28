@@ -55,7 +55,7 @@ To check the inputs independently, rebuild them from the team's raw files (ES an
 | Folder | What is in it |
 |---|---|
 | `working/` | What we rely on. `hhr.py` the strategy, `targets.py` exact trade returns, `benchmarks.py` models R0 to R3, `evaluation.py` comparisons with uncertainty, `ledger.py` saved forecasts, `eda.py` data summary, `fetch_history.py` free price history |
-| `tested/` | Experiments that were run and gave no improvement, or answered one question. CatBoost (`experiment_catboost.py`, `models.py`): rejected. HMM regimes (`experiment_hmm.py`, `hmm.py`, `regimes.py`): rejected. R1's zero cutoff (`experiment_r1_cutoff.py`): kept at zero, edge not robust. Plain rules on 2012-2021 (`experiment_history.py`): weak |
+| `tested/` | Experiments that were run and gave no improvement, or answered one question. CatBoost (`experiment_catboost.py`, `models.py`): rejected. HMM regimes (`experiment_hmm.py`, `hmm.py`, `regimes.py`): rejected. R1's zero cutoff (`experiment_r1_cutoff.py`): kept at zero, edge not robust. Plain rules on 2012-2021 (`experiment_history.py`): weak. Models trained on 2012-2020 (`experiment_longtrain.py`): rejected |
 | `tests/` | Automatic checks for both folders |
 | `notes/` | One note per step, with settings fixed in advance and results. File names in older notes are from before the folders existed |
 

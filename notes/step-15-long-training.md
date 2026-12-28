@@ -10,3 +10,15 @@
 - Main test 2022-01-03 to 2026-11-11: real gate and our own ES returns, same nights as R0 and R1. 2021 is shown apart (stand-in gate, free prices).
 - Pass: 90% interval against R0 above zero (bp per session), higher Sharpe than R0, drawdown not worse.
 - Not a clean test in one sense: 2022-2026 has been looked at many times, and 2012-2021 was used in step 14. But neither model has seen a night after 2020.
+
+## Result: rejected
+Trained on 2251 nights. Main test, same nights for all:
+- R0 347 trades, 8.2 bp, Sharpe 1.34, drawdown -3.1%. R1 251 trades, 15.3 bp, Sharpe 2.23, -2.8%.
+- Long ridge 218 trades, 9.7 bp, Sharpe 1.20, -3.4%. Against R0 -0.62 bp per session (-1.35 to 0.11).
+- Long trees 199 trades, 8.3 bp, Sharpe 0.98, -3.9%. Against R0 -0.98 (-1.61 to -0.21): worse.
+Neither can tell good gated nights from bad: rank correlation 0.045 and 0.023 (R1 0.16); the trees skip nights worth 8.1 bp and take nights worth 8.3.
+2021 (stand-in gate): R0 3.3 bp on 101 trades, long ridge 7.1 on 48, long trees 4.3 on 43. Too few to weigh.
+
+Free price data now runs to 2026-11-13 and matches our own trades in 2026 (correlation 0.9997).
+
+Diagnosis after the run (not candidates): the same 13-input ridge refitted monthly gives Sharpe 1.12 when trained from 2021-05 only and 1.22 when trained from 2012. So recent data does not rescue it, and old data does not hurt it. The 13 free inputs are too weak. R1's other inputs (VIX9D, VVIX, COR, VX futures, S&P concentration, closing volume and pressure) are where its edge, if real, comes from.
