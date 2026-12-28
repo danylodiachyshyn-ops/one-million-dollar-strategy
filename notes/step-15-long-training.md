@@ -21,4 +21,5 @@ Neither can tell good gated nights from bad: rank correlation 0.045 and 0.023 (R
 
 Free price data now runs to 2026-11-13 and matches our own trades in 2026 (correlation 0.9997).
 
-Diagnosis after the run (not candidates): the same 13-input ridge refitted monthly gives Sharpe 1.12 when trained from 2021-05 only and 1.22 when trained from 2012. So recent data does not rescue it, and old data does not hurt it. The 13 free inputs are too weak. R1's other inputs (VIX9D, VVIX, COR, VX futures, S&P concentration, closing volume and pressure) are where its edge, if real, comes from.
+Diagnosis after the run (not candidates): the same 13-input ridge refitted monthly gives Sharpe 1.12 when trained from 2021-05 only and 1.22 when trained from 2012. So recent data does not rescue it, and old data does not hurt it. The 13 free inputs with this label carry almost no signal.
+This does not show that R1's extra inputs are what makes R1 better: R1 also learns another label (10:01 move). With all 44 inputs and this label (R3a, step 5d) Sharpe was 1.46 on the common window, also well below R1's 2.28.
